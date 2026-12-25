@@ -28,7 +28,9 @@ The first installation requires internet access. The default native database is 
 
 ## Demo
 
-[66-second captioned walkthrough](docs/walkthrough.mp4) · [Test output](docs/test-results.txt)
+The recording runs FastAPI with a 90-day sample. To reproduce it, import [the sample CSV](docs/accelerators.csv) in the browser demo. Compute costs $10 each day. Accelerators start at $900 per day on day 81.
+
+[Captioned walkthrough](docs/walkthrough.mp4) · [Test output](docs/test-results.txt)
 
 ![Demo screen](docs/1.png)
 
