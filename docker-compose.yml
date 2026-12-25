@@ -6,7 +6,7 @@ services:
     volumes:
       - data:/data
     environment:
-      COSTGUARD_ADMIN_TOKEN: u${COSTGUARD_ADMIN_TOKEN:-}
+      COSTGUARD_ADMIN_TOKEN: ${COSTGUARD_ADMIN_TOKEN:-}
       DB_PATH: /data/demo.db
 volumes:
   data: {}
