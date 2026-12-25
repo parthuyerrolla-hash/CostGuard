@@ -52,3 +52,10 @@ with tempfile.TemporaryDirectory() as folder:
     assert len(cold) == 1 and cold[0]["baseline"] is None and cold[0]["extra"] is None
     assert not app.analyze(series([999] * 90), 10000)["alerts"]
     print("First high charge identified without inventing a savings estimate")
+
+    growth = series([10 * 1.04**i for i in range(30)])
+    alerts = app.analyze(growth, 5000)["alerts"]
+    assert len(alerts) == 1 and alerts[0]["reason"] == "Sustained growth"
+    assert alerts[0]["day"] == "2025-01-08"
+    assert not app.analyze(growth[:4] + growth[5:11], 5000)["alerts"]
+    print("4% daily growth detected once, missing days break the run")

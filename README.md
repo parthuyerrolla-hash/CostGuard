@@ -69,3 +69,7 @@ OpenAI Codex assisted with implementation, testing, documentation and deployment
 ## First observations
 
 A first observed daily charge of $1,000 or more per service and region generates a review alert. With no history, the baseline and savings are unknown. This threshold can flag an established service at the beginning of a dataset.
+
+## Sustained growth
+
+Seven consecutive daily increases of 3% or more trigger a single alert per run. A missing day or slower growth resets the counter. The baseline is the charge seven days earlier. Gradual increases below this threshold may still go unnoticed.

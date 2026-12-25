@@ -69,6 +69,8 @@ def analyze(records, budget):
     total = defaultdict(float)
     past = defaultdict(list)
     alerts = []
+    streak = defaultdict(int)
+    previous_day = {}
     for row in records:
         day, s, r, v = row.values()
         total[day] += v
@@ -83,6 +85,18 @@ def analyze(records, budget):
                 alerts.append(
                     dict(**row, reason="Spike", baseline=base, extra=v - base)
                 )
+        key = s, r
+        current = date.fromisoformat(day)
+        consecutive = h and (current - previous_day[key]).days == 1
+        if consecutive and h[-1] > 0 and v >= 1.03 * h[-1]:
+            streak[key] += 1
+        else:
+            streak[key] = 0
+        previous_day[key] = current
+        if streak[key] == 7:
+            alerts.append(
+                dict(**row, reason="Sustained growth", baseline=h[-7], extra=v - h[-7])
+            )
         h.append(v)
     last = date.fromisoformat(max(total))
     month = last.strftime("%Y-%m")
@@ -104,7 +118,7 @@ def analyze(records, budget):
         month=month,
         forecast=spent + daily * remain,
         nextCost=daily * calendar.monthrange(next_month.year, next_month.month)[1],
-        mae=statistics.mean(errors),
+        mae=statistics.mean(errors) if errors else None,
         exhaustion=(
             "Exceeded"
             if spent >= budget
