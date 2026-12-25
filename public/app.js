@@ -106,7 +106,7 @@ function render() {
                 "Next month": money(n),
                 "Daily mean absolute error": money(mae),
               }) +
-              "<p>Forecasts use the last 14 daily totals. Error compares each of the last 14 days with a forecast made from the preceding 14 days.</p>"
+              "<p>Forecasts use the median of the last 14 daily totals. Error compares each of the last 14 days with a forecast made from the preceding 14 days.</p>"
             : `<section><h2>Billing data · ${sums(r, "day").length} days</h2><p>Import at least 90 consecutive days using day,service,region,cost. Use YYYY-MM-DD and USD. Download the current data for a template.</p><input type="file" accept=".csv" aria-label="CSV"><button onclick="upload()">Import CSV</button></section><section class="row"><button onclick="exportRows(data.records)">Download billing CSV</button><button onclick="exportRows([{month:data.month,spent:data.spent,budget:data.budget,forecast:data.forecast,mae:data.mae}])">Download summary</button></section>`;
   if (page === "Explorer") {
     let filter = () => {

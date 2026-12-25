@@ -102,11 +102,11 @@ def analyze(records, budget):
     month = last.strftime("%Y-%m")
     spent = sum(v for k, v in total.items() if k.startswith(month))
     values = list(total.values())
-    daily = statistics.mean(values[-14:])
+    daily = statistics.median(values[-14:])
     remain = calendar.monthrange(last.year, last.month)[1] - last.day
     next_month = last + timedelta(days=remain + 1)
     errors = [
-        abs(values[i] - statistics.mean(values[i - 14 : i]))
+        abs(values[i] - statistics.median(values[i - 14 : i]))
         for i in range(max(14, len(values) - 14), len(values))
     ]
     days = (budget - spent) / daily if daily else 1e9

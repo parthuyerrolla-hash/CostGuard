@@ -59,3 +59,14 @@ with tempfile.TemporaryDirectory() as folder:
     assert alerts[0]["day"] == "2025-01-08"
     assert not app.analyze(growth[:4] + growth[5:11], 5000)["alerts"]
     print("4% daily growth detected once, missing days break the run")
+
+    # March has 31 days. February 28 is the last observation.
+    clean = series([10] * 59)
+    baseline = app.analyze(clean, 1600)
+    clean[-1]["cost"] = 500
+    shocked = app.analyze(clean, 1600)
+    assert baseline["nextCost"] == shocked["nextCost"] == 310
+    assert shocked["spent"] == 770 and shocked["mae"] == 35
+    print(
+        "One $500 observation keeps the March forecast at $310 and actual February spend at $770"
+    )

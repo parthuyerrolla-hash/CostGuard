@@ -40,7 +40,7 @@ flowchart LR
     Server <--> SQLite
 ```
 
-Each region and service uses its last 7 to 14 observations. Charges must exceed both 1.65 times the mean and the mean plus three standard deviations. The forecast extends the last 14 daily totals at their mean daily rate. Each historical prediction excludes its target day. The latest billing date defines the current month.
+Each region and service uses its last 7 to 14 observations. Charges must exceed both 1.65 times the mean and the mean plus three standard deviations. The forecast extends the last 14 daily totals at their median daily rate. Each historical prediction excludes its target day. The latest billing date defines the current month.
 
 ### Data model
 
@@ -73,3 +73,7 @@ A first observed daily charge of $1,000 or more per service and region generates
 ## Sustained growth
 
 Seven consecutive daily increases of 3% or more trigger a single alert per run. A missing day or slower growth resets the counter. The baseline is the charge seven days earlier. Gradual increases below this threshold may still go unnoticed.
+
+## Forecast sensitivity
+
+The 14-day median resists isolated extremes. Both the forecast and rolling backtest use this estimator. A $500 day among $10 days leaves a 31-day projection at $310 while actual spend still includes the $500. The median reacts slowly to a lasting shift. This is a baseline without seasonal adjustment. Earlier video examples used a mean.
