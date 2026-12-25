@@ -1,4 +1,5 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+import secrets
 from fastapi.staticfiles import StaticFiles
 from contextlib import contextmanager
 import sqlite3, random, time, os, json, statistics, uuid
@@ -116,10 +117,14 @@ with transaction() as c:
 
 
 @app.post("/api/{action}")
-def request(action: str, d: dict):
+def request(action: str, d: dict, request:Request):
+    if action in ("import","inject","budget"):
+        expected=os.environ.get("COSTGUARD_ADMIN_TOKEN","")
+        if not expected or not secrets.compare_digest(expected.encode(),request.headers.get("X-Admin-Token","").encode()):
+            raise HTTPException(403,"Operator token required for shared changes")
+    if action == "reset":
+        raise HTTPException(403, "Shared data cannot be reset through HTTP")
     with transaction() as c:
-        if action == "reset":
-            seed(c)
         if action == "import":
             try:
                 check(len(d["csv"]) <= 2000000, "CSV too large")

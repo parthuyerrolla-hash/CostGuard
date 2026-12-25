@@ -69,7 +69,7 @@ async function api(action = "state", args = {}, silent = false) {
   try {
     let r = await fetch("/api/" + action, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(action==="state"?{}:{"X-Admin-Token":prompt("Local operator token")||""}) },
         body: JSON.stringify({ ...args, user }),
       }),
       result = await r.json();
@@ -84,12 +84,6 @@ async function api(action = "state", args = {}, silent = false) {
     if (e instanceof TypeError) $("#status").textContent = "Offline";
   } finally {
     busy = false;
-  }
-}
-function reset() {
-  if (confirm("Replace all demo data for everyone on this server?")) {
-    page = pages[0];
-    api("reset");
   }
 }
 window.addEventListener("load", () => {

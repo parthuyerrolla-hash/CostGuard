@@ -13,6 +13,8 @@ Generate an anomaly, inspect the baseline and filter the Explorer. Change the mo
 
 ## Run locally
 
+The server defaults to read-only. To change shared data, set COSTGUARD_ADMIN_TOKEN before launching it. Supply that value when prompted or send it in X-Admin-Token. The public browser demo works locally without this token.
+
 Extract the archive and open a terminal inside CostGuard. With Docker Compose, run `docker compose up --build`. Open [localhost:4103](http://localhost:4103) after startup. Stop with `docker compose down`. The named volume retains the database.
 
 For a native installation, use Python 3.12 in a fresh virtual environment and run
@@ -46,7 +48,7 @@ bills holds day, service, region and USD cost. CSV import combines duplicate day
 
 ### API
 
-POST JSON to /api/{action}. Use state to read the current data and reset to replace the shared demo. Responses contain a dashboard snapshot unless specified. Open /docs for the route schema. inject multiplies the largest charge on the latest day by five and adds $100. budget takes amount. import accepts csv as text with day,service,region,cost headers and at least 90 consecutive dates. Import replaces all bills. Use ISO dates and numeric USD amounts.
+POST JSON to /api/{action}. Use state to read the current data. Shared resets are disabled. To run a fresh demo locally, stop the server and start it with DB_PATH pointing to a new file. Responses contain a dashboard snapshot unless specified. Open /docs for the route schema. inject multiplies the largest charge on the latest day by five and adds $100. budget takes amount. import accepts csv as text with day,service,region,cost headers and at least 90 consecutive dates. Import replaces all bills. Use ISO dates and numeric USD amounts.
 
 ## Results
 
@@ -59,3 +61,7 @@ Run `python -m pip install -r requirements.txt && python test_app.py`. The test 
 ## Limitations and next steps
 
 The simulator uses synthetic USD bills. Spikes use statistical rules. Savings estimate 50% of excess charges and do not measure utilization. Add seasonal models and utilization data before making sizing decisions.
+
+## Authorship
+
+OpenAI Codex assisted with implementation, testing, documentation and deployment. Commit dates are unchanged.
