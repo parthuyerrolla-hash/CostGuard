@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><meta name="description" content="Find unusual cloud charges, forecast spending and adjust a monthly budget."><meta name="theme-color" content="#F3F8F6"><meta property="og:title" content="CostGuard"><meta property="og:description" content="Find unusual cloud charges, forecast spending and adjust a monthly budget."><meta property="og:type" content="website"><meta property="og:image" content="https://software-fieldwork.linencucumber17.chatgpt.site/CostGuard/preview.png"><meta name="twitter:card" content="summary_large_image"><title>CostGuard</title
+  ><link rel="stylesheet" href="/style.css" />
+  <body>
+    <header>
+      <strong><i><svg
+  class="lucide lucide-chart-no-axes-combined"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 16v5" />
+  <path d="M16 14.639V21" />
+  <path d="M20 10.656V21" />
+  <path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" />
+  <path d="M4 18.463V21" />
+  <path d="M8 14.656V21" />
+</svg></i>CostGuard</strong><span id="status">● Demo</span
+      ><button onclick="theme()">Light / dark</button
+      ><button onclick="reset()">Reset demo</button>
+    </header>
+    <nav></nav>
+    <main>
+      <div class="row">
+        <h1 id="title" class="push">Demo workspace</h1>
+        <button id="action" class="primary" onclick="inject()">
+          Generate anomaly
+        </button>
+      </div>
+      <p>
+        Generate a spike to compare a new charge with its historical baseline.
+      </p>
+      <div id="content"></div>
+    </main>
+    <dialog id="panel">
+      <div id="detail"></div>
+      <br /><button onclick="this.closest('dialog').close()">Close</button>
+    </dialog>
+    <div role="status" id="toast"></div>
+    <script src="/app.js"></script>
+    <script src="/common.js"></script>
+  </body>
+</html>

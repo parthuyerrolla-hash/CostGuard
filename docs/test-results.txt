@@ -1,0 +1,2 @@
+150 days, three baseline spikes and one injection detected. Constant series MAE = 0
+Elapsed seconds excluding startup 0.866

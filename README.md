@@ -1,0 +1,60 @@
+# CostGuard
+
+## Problem
+
+Cloud charges can rise unnoticed until the monthly invoice arrives. CostGuard compares service costs with recent activity and estimates when spending may exceed a budget.
+
+## Try it
+
+The browser processes sample data or simple unquoted template CSVs locally. Python persists billing data and supports full CSV parsing.
+
+Generate an anomaly, inspect the baseline and filter the Explorer. Change the monthly budget in Forecast. Reports exports both a summary and the current dataset as CSV.
+
+## Run locally
+
+Extract the archive and open a terminal inside CostGuard. With Docker Compose, run `docker compose up --build`. Open [localhost:4103](http://localhost:4103) after startup. Stop with `docker compose down`. The named volume retains the database.
+
+For a native installation, use Python 3.12 in a fresh virtual environment and run
+
+```sh
+python -m pip install -r requirements.txt
+python -m uvicorn app:app --port 4103
+```
+
+The first installation requires internet access. The default native database is demo.db in this directory. Set DB_PATH in the shell to change it. Use only sample data on a trusted local machine.
+
+## Demo
+
+[66-second captioned walkthrough](docs/walkthrough.mp4) · [Test output](docs/test-results.txt)
+
+![Demo screen](docs/1.png)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser <-->|HTTP JSON| Server["FastAPI"]
+    Server <--> SQLite
+```
+
+Each region and service uses its last 7 to 14 observations. Charges must exceed both 1.65 times the mean and the mean plus three standard deviations. The forecast extends the last 14 daily totals at their mean daily rate. Each historical prediction excludes its target day. The latest billing date defines the current month.
+
+### Data model
+
+bills holds day, service, region and USD cost. CSV import combines duplicate day, service and region entries. settings stores the monthly USD budget.
+
+### API
+
+POST JSON to /api/{action}. Use state to read the current data and reset to replace the shared demo. Responses contain a dashboard snapshot unless specified. Open /docs for the route schema. inject multiplies the largest charge on the latest day by five and adds $100. budget takes amount. import accepts csv as text with day,service,region,cost headers and at least 90 consecutive dates. Import replaces all bills. Use ISO dates and numeric USD amounts.
+
+## Results
+
+The test found all three planted spikes across 150 days and a fourth injected charge. Daily mean absolute error was zero on a constant series. That baseline checks arithmetic and does not establish accuracy on real bills.
+
+## Verification
+
+Run `python -m pip install -r requirements.txt && python test_app.py`. The test uses an isolated database. Measurements are local observations and depend on hardware.
+
+## Limitations and next steps
+
+The simulator uses synthetic USD bills. Spikes use statistical rules. Savings estimate 50% of excess charges and do not measure utilization. Add seasonal models and utilization data before making sizing decisions.

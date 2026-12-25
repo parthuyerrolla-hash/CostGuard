@@ -1,0 +1,11 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:4103:4103"
+    volumes:
+      - data:/data
+    environment:
+      DB_PATH: /data/demo.db
+volumes:
+  data: {}

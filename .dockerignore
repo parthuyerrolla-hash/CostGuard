@@ -1,0 +1,7 @@
+node_modules
+.venv
+docs
+*.db*
+__pycache__
+public/bundle.js
+.git
