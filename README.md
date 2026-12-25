@@ -1,4 +1,5 @@
 # CostGuard
+[Live guest demo](https://software-fieldwork.linencucumber17.chatgpt.site/CostGuard/) · [Video](https://software-fieldwork.linencucumber17.chatgpt.site/CostGuard/demo.mp4) · [Portfolio](https://software-fieldwork.linencucumber17.chatgpt.site/)
 
 ## Problem
 
