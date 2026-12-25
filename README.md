@@ -65,3 +65,7 @@ The simulator uses synthetic USD bills. Spikes use statistical rules. Savings es
 ## Authorship
 
 OpenAI Codex assisted with implementation, testing, documentation and deployment. Commit dates are unchanged.
+
+## First observations
+
+A first observed daily charge of $1,000 or more per service and region generates a review alert. With no history, the baseline and savings are unknown. This threshold can flag an established service at the beginning of a dataset.

@@ -73,10 +73,16 @@ def analyze(records, budget):
         day, s, r, v = row.values()
         total[day] += v
         h = past[s, r]
+        if not h and v >= 1000:
+            alerts.append(
+                dict(**row, reason="New service / region", baseline=None, extra=None)
+            )
         if len(h) >= 7:
             base = statistics.mean(h[-14:])
             if v > max(base * 1.65, base + 3 * statistics.pstdev(h[-14:])):
-                alerts.append(dict(**row, baseline=base, extra=v - base))
+                alerts.append(
+                    dict(**row, reason="Spike", baseline=base, extra=v - base)
+                )
         h.append(v)
     last = date.fromisoformat(max(total))
     month = last.strftime("%Y-%m")
@@ -117,11 +123,13 @@ with transaction() as c:
 
 
 @app.post("/api/{action}")
-def request(action: str, d: dict, request:Request):
-    if action in ("import","inject","budget"):
-        expected=os.environ.get("COSTGUARD_ADMIN_TOKEN","")
-        if not expected or not secrets.compare_digest(expected.encode(),request.headers.get("X-Admin-Token","").encode()):
-            raise HTTPException(403,"Operator token required for shared changes")
+def request(action: str, d: dict, request: Request):
+    if action in ("import", "inject", "budget"):
+        expected = os.environ.get("COSTGUARD_ADMIN_TOKEN", "")
+        if not expected or not secrets.compare_digest(
+            expected.encode(), request.headers.get("X-Admin-Token", "").encode()
+        ):
+            raise HTTPException(403, "Operator token required for shared changes")
     if action == "reset":
         raise HTTPException(403, "Shared data cannot be reset through HTTP")
     with transaction() as c:

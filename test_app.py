@@ -12,11 +12,11 @@ with tempfile.TemporaryDirectory() as folder:
         assert result.status_code == 200, result.text
         return result.json()
 
-    assert client.post("/api/reset", json={"user":"admin"}).status_code == 403
-    for operation in ("inject","budget","import"):
-        assert client.post("/api/"+operation,json={}).status_code==403
-    os.environ["COSTGUARD_ADMIN_TOKEN"]="test-only"
-    client.headers["X-Admin-Token"]="test-only"
+    assert client.post("/api/reset", json={"user": "admin"}).status_code == 403
+    for operation in ("inject", "budget", "import"):
+        assert client.post("/api/" + operation, json={}).status_code == 403
+    os.environ["COSTGUARD_ADMIN_TOKEN"] = "test-only"
+    client.headers["X-Admin-Token"] = "test-only"
     start = time.perf_counter()
     a = call("state")
     assert len(a["alerts"]) == 3
@@ -32,3 +32,23 @@ with tempfile.TemporaryDirectory() as folder:
         "150 days, three baseline spikes and one injection detected. Constant series MAE = 0"
     )
     print("Elapsed seconds excluding startup", round(time.perf_counter() - start, 3))
+
+    def series(costs):
+        from datetime import date, timedelta
+
+        return [
+            dict(
+                day=(date(2025, 1, 1) + timedelta(days=i)).isoformat(),
+                service="Compute",
+                region="east",
+                cost=v,
+            )
+            for i, v in enumerate(costs)
+        ]
+
+    sample = series([10] * 90)
+    sample.append(dict(day=sample[-1]["day"], service="GPU", region="west", cost=5000))
+    cold = app.analyze(sample, 10000)["alerts"]
+    assert len(cold) == 1 and cold[0]["baseline"] is None and cold[0]["extra"] is None
+    assert not app.analyze(series([999] * 90), 10000)["alerts"]
+    print("First high charge identified without inventing a savings estimate")

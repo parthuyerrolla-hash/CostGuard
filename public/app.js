@@ -44,7 +44,7 @@ function render() {
     [m + " spend"]: money(s),
     "Month-end estimate": money(f),
     "Budget left": money(b - s),
-    "Spikes detected": a.length,
+    "Alerts detected": a.length,
   });
   function breakdown(rows) {
     let d = sums(rows, "day");
@@ -85,15 +85,15 @@ function render() {
       : page === "Explorer"
         ? `<section class="row">${pick("service")}${pick("region")}<label>From<input id="from" type="date"></label><label>Through<input id="to" type="date"></label><button id="csv">Export filtered CSV</button></section><div id="results"></div>`
         : page === "Anomalies"
-          ? `<section><h2 class="warn">Spending spikes</h2><p>Flagged above 165% of the prior average and three standard deviations above it, using 7–14 observations. Savings assume half the excess could be avoided.</p>${table(
-              "Date|Service|Region|Billed|Baseline|Possible savings|Review",
+          ? `<section><h2 class="warn">Spending alerts</h2><p>A first charge of $1,000 or more for a service and region triggers review. Spikes are flagged above 165% of the prior average and three standard deviations above it, using 7–14 observations. Savings assume half the excess could be avoided.</p>${table(
+              "Date|Reason|Service|Region|Billed|Baseline|Possible savings|Review",
               a.map((t) => [
-                t.day,
+                t.day, t.reason,
                 t.service,
                 t.region,
                 money(t.cost),
-                money(t.baseline),
-                money(t.extra / 2),
+                t.baseline==null?"No history":money(t.baseline),
+                t.extra==null?"Unknown":money(t.extra / 2),
                 Object.hasOwn(advice, t.service)
                   ? advice[t.service]
                   : "Inspect usage",
