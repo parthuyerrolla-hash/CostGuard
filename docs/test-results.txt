@@ -1,2 +1,6 @@
 150 days, three baseline spikes and one injection detected. Constant series MAE = 0
-Elapsed seconds excluding startup 0.866
+Elapsed seconds excluding startup 0.537
+New charges, zero history and budget-relative opening balances passed
+First high charge identified without inventing a savings estimate
+4% daily growth detected once, missing days break the run
+One $500 observation keeps the March forecast at $310 and actual February spend at $770

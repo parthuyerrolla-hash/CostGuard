@@ -71,22 +71,32 @@ def analyze(records, budget):
     alerts = []
     streak = defaultdict(int)
     previous_day = {}
+    paid_pairs = set()
+    first_day = records[0]["day"]
     for row in records:
         day, s, r, v = row.values()
         total[day] += v
         h = past[s, r]
-        if not h and v >= 1000:
+        first_charge = v > 0 and (s, r) not in paid_pairs
+        if first_charge:
+            h.clear()
+        if v > 0:
+            paid_pairs.add((s, r))
+        current = date.fromisoformat(day)
+        daily_allowance = budget / calendar.monthrange(current.year, current.month)[1]
+        # Opening balances have no earlier coverage. Subsequent new pairs
+        # are visible regardless of price or pre-existing zero-dollar rows.
+        if first_charge and (day != first_day or v >= daily_allowance):
             alerts.append(
                 dict(**row, reason="New service / region", baseline=None, extra=None)
             )
-        if len(h) >= 7:
+        if not first_charge and len(h) >= 7:
             base = statistics.mean(h[-14:])
             if v > max(base * 1.65, base + 3 * statistics.pstdev(h[-14:])):
                 alerts.append(
                     dict(**row, reason="Spike", baseline=base, extra=v - base)
                 )
         key = s, r
-        current = date.fromisoformat(day)
         consecutive = h and (current - previous_day[key]).days == 1
         if consecutive and h[-1] > 0 and v >= 1.03 * h[-1]:
             streak[key] += 1

@@ -68,7 +68,9 @@ OpenAI Codex assisted with implementation, testing, documentation and deployment
 
 ## First observations
 
-A first observed daily charge of $1,000 or more per service and region generates a review alert. With no history, the baseline and savings are unknown. This threshold can flag an established service at the beginning of a dataset.
+After the first date, the first positive charge per service and region is reported once, even after a run of zero-cost days. For example, a service starting at $900 per day on day 81 now gets one alert even if its price stays flat. Small new charges may be routine and need triage.
+
+A service already present on the opening day may predate the export. Flag its opening charge only if it consumes at least a full daily allowance (monthly budget divided by days in that month). With a $3,100 January budget, this is $100. Changing the budget re-evaluates those opening alerts. A flat existing service below this limit can still go unflagged. First observations have no inferred baseline or savings.
 
 ## Sustained growth
 
@@ -76,4 +78,4 @@ Seven consecutive daily increases of 3% or more trigger a single alert per run. 
 
 ## Forecast sensitivity
 
-The 14-day median resists isolated extremes. Both the forecast and rolling backtest use this estimator. A $500 day among $10 days leaves a 31-day projection at $310 while actual spend still includes the $500. The median reacts slowly to a lasting shift. This is a baseline without seasonal adjustment. Earlier video examples used a mean.
+The 14-day median resists isolated extremes. Both the forecast and rolling backtest use this estimator. A $500 day among $10 days leaves a 31-day projection at $310 while actual spend still includes the $500. The median reacts slowly to a lasting shift. This is a baseline without seasonal adjustment. 

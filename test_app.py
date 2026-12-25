@@ -23,6 +23,7 @@ with tempfile.TemporaryDirectory() as folder:
     assert len(call("inject")["alerts"]) == 4
     assert call("budget", amount=1)["exhaustion"] == "Exceeded"
     assert client.post("/api/import", json={"csv": "bad"}).status_code == 400
+    call("budget", amount=1600)
     raw = "day,service,region,cost\n" + "\n".join(
         t["day"] + ",Compute,east,10" for t in a["records"] if t["service"] == "Compute"
     )
@@ -50,7 +51,22 @@ with tempfile.TemporaryDirectory() as folder:
     sample.append(dict(day=sample[-1]["day"], service="GPU", region="west", cost=5000))
     cold = app.analyze(sample, 10000)["alerts"]
     assert len(cold) == 1 and cold[0]["baseline"] is None and cold[0]["extra"] is None
-    assert not app.analyze(series([999] * 90), 10000)["alerts"]
+    for charge in (0.01, 37, 900, 999, 1000, 5000):
+        added = series([10] * 90)
+        added.extend(
+            dict(day=v["day"], service="GPU", region="west", cost=charge)
+            for v in added[-10:]
+        )
+        added.sort(key=lambda row: row["day"])
+        found = app.analyze(added, 10000)["alerts"]
+        assert len(found) == 1 and found[0]["cost"] == charge
+    assert len(app.analyze(series([0] * 40 + [900] * 50), 10000)["alerts"]) == 1
+    assert len(app.analyze(series([900] * 90), 10000)["alerts"]) == 1
+    assert not app.analyze(series([900] * 90), 31000)["alerts"]
+    assert not app.analyze(series([0] * 90), 10000)["alerts"]
+    assert len(app.analyze(series([100] * 90), 3100)["alerts"]) == 1
+    assert not app.analyze(series([99.99] * 90), 3100)["alerts"]
+    print("New charges, zero history and budget-relative opening balances passed")
     print("First high charge identified without inventing a savings estimate")
 
     growth = series([10 * 1.04**i for i in range(30)])

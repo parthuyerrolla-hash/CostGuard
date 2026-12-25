@@ -85,7 +85,7 @@ function render() {
       : page === "Explorer"
         ? `<section class="row">${pick("service")}${pick("region")}<label>From<input id="from" type="date"></label><label>Through<input id="to" type="date"></label><button id="csv">Export filtered CSV</button></section><div id="results"></div>`
         : page === "Anomalies"
-          ? `<section><h2 class="warn">Spending alerts</h2><p>A first charge of $1,000 or more for a service and region triggers review. Spikes are flagged above 165% of the prior average and three standard deviations above it, using 7–14 observations. Seven consecutive daily increases of at least 3% trigger a growth alert. Savings assume half the excess could be avoided.</p>${table(
+          ? `<section><h2 class="warn">Spending alerts</h2><p>After the dataset opens, every new service and region gets one alert on its first paid day. On the opening day, only charges reaching a full day of the monthly budget trigger review. Spikes are flagged above 165% of the prior average and three standard deviations above it, using 7–14 observations. Seven consecutive daily increases of at least 3% trigger a growth alert. Savings assume half the excess could be avoided.</p>${table(
               "Date|Reason|Service|Region|Billed|Baseline|Possible savings|Review",
               a.map((t) => [
                 t.day, t.reason,
@@ -101,7 +101,7 @@ function render() {
             )}</section>`
           : page === "Forecast"
             ? summary +
-              `<section><h2>Monthly budget</h2><form class="row" onsubmit="event.preventDefault();api('budget',{amount:this.amount.value})"><input type="number" min="1" step=".01" name="amount" required aria-label="Budget" value="${b}"><button>Set budget</button></form><p>Estimated exhaustion · ${exhaustion}</p></section>` +
+              `<section><h2>Monthly budget</h2><p>The opening-day review threshold is the monthly budget divided by the number of days in that month.</p><form class="row" onsubmit="event.preventDefault();api('budget',{amount:this.amount.value})"><input type="number" min="1" step=".01" name="amount" required aria-label="Budget" value="${b}"><button>Set budget</button></form><p>Estimated exhaustion · ${exhaustion}</p></section>` +
               stats({
                 "Next month": money(n),
                 "Daily mean absolute error": money(mae),
