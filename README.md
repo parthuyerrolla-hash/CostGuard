@@ -7,6 +7,8 @@ Cloud charges can rise unnoticed until the monthly invoice arrives. CostGuard co
 
 ## Try it
 
+Choose a 7, 30 or 90-day window. The three selectable metrics plot daily charges, cumulative spend and daily alert counts. Switch the breakdown between service and region. The forecast and monthly budget stay anchored to the latest bill even if you select a shorter window. Hover over the chart or focus it and use the arrow keys to read a value.
+
 The browser processes sample data or simple unquoted template CSVs locally. Python persists billing data and supports full CSV parsing.
 
 Generate an anomaly, inspect the baseline and filter the Explorer. Change the monthly budget in Forecast. Reports exports both a summary and the current dataset as CSV.

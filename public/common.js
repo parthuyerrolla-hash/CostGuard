@@ -44,7 +44,7 @@ function table(head, items) {
         .map((h) => "<th>" + h + "</th>")
         .join(
           "",
-        )}</tr></thead><tbody>${items.map((r) => "<tr>" + r.map((x,i) => '<td data-label="'+head.split('|')[i]+'">' + x + "</td>").join("") + "</tr>").join("")}</tbody></table>`
+        )}</tr></thead><tbody>${items.map((r) => "<tr>" + r.map((x, i) => '<td data-label="' + head.split("|")[i] + '">' + x + "</td>").join("") + "</tr>").join("")}</tbody></table>`
     : "<p>No matching records yet.</p>";
 }
 function chart(values, labels) {
@@ -57,10 +57,10 @@ function go(p) {
   $("nav").innerHTML = pages
     .map(
       (x) =>
-        `<button class="${x === page ? "active" : ""}" onclick="go('${x}')">${x}</button>`,
+        `<button aria-current="${x === page ? "page" : "false"}" class="${x === page ? "active" : ""}" onclick="go('${x}')">${x}</button>`,
     )
     .join("");
-  $("#title").textContent = p;
+  $("#title").textContent = p === pages[0] ? "Cloud spending" : p;
   render();
 }
 async function api(action = "state", args = {}, silent = false) {
@@ -69,7 +69,12 @@ async function api(action = "state", args = {}, silent = false) {
   try {
     let r = await fetch("/api/" + action, {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(action==="state"?{}:{"X-Admin-Token":prompt("Local operator token")||""}) },
+        headers: {
+          "Content-Type": "application/json",
+          ...(action === "state"
+            ? {}
+            : { "X-Admin-Token": prompt("Local operator token") || "" }),
+        },
         body: JSON.stringify({ ...args, user }),
       }),
       result = await r.json();
